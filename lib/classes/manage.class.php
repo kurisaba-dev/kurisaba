@@ -3474,7 +3474,7 @@ class Manage
                             $tpl_page .= _gettext('Hash removed from ban list:') . ' ' . $result['md5'] . '<br />';
                             $duration = ($result['bantime'] % 86400 == 0) ? (($result['bantime'] / 86400) . ' days') : (($result['bantime'] % 3600 == 0) ? (($result['bantime'] / 3600) . ' hours') : (($result['bantime'] % 60 == 0) ? (($result['bantime'] / 60) . ' minutes') : ($result['bantime'] . ' seconds')));
                             $howlong = ($result['bantime'] == 0) ? 'forever' : ('for ' . $duration);
-                            management_addlogentry(_gettext('Unbanned file hash') . ' '. $result['md5'], 8, '', 'File ' . $result['md5'] . 'that ' . (($postinfo['IS_DELETED'] == '1') ? 'was' : 'is') . ' attached to &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . ' is allowed now (originally posting this file caused bans ' . $howlong . ' from all boards with notice of ' . $result['description'] . ')');
+                            management_addlogentry(_gettext('Unbanned file hash') . ' '. $result['md5'], 8, '', 'File ' . $result['md5'] . ' that ' . (($postinfo['IS_DELETED'] == '1') ? 'was' : 'is') . ' attached to &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . ' is allowed now (originally posting this file caused bans ' . $howlong . ' from all boards with notice of ' . $result['description'] . ')');
                         }
                     } else {
                         $tpl_page .= _gettext('This file hash was not banned.');
