@@ -3467,7 +3467,7 @@ class Manage
                     }
                     break;
                 case "file":
-                    $results = $tc_db->GetAll("SELECT HIGH_PRIORITY * FROM `" . KU_DBPREFIX . "bannedhashes` WHERE `md5` = " . $tc_db->qstr($postinfo['file_md5']) . "");
+                    $results = $tc_db->GetAll("SELECT HIGH_PRIORITY * FROM `" . KU_DBPREFIX . "bannedhashes` WHERE `md5` = " . $tc_db->qstr($postinfo['file_md5']) . " OR `md5` = " . $tc_db->qstr($postinfo['banimage_md5']));
                     if(count($results) > 0) {
                         foreach ($results as $result) {
                             $tc_db->Execute("DELETE FROM `" . KU_DBPREFIX . "bannedhashes` WHERE `id` = " . $tc_db->qstr($result['id']) . "");
