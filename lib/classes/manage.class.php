@@ -3432,6 +3432,7 @@ class Manage
                 $until = ($results[0]['until'] == 0) ? 'forever' : ('until ' . date('F j, Y, g:i a', $results[0]['until']));
                 $from = ($results[0]['globalban'] == 1) ? 'all boards' : ('/'. implode('/, /', explode('|', $results[0]['boards'])) . '/');
                 management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Some ban term has been terminated early (originally was ' . $until . ' for ' . $results[0]['reason'] . ' from ' . $from . ')');
+                $tpl_page .= '<br /><br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...';
             } else {
                 $tpl_page .= _gettext('Invalid ban ID');
             }
@@ -3444,6 +3445,7 @@ class Manage
                 $duration = ($results[0]['bantime'] % 86400 == 0) ? (($results[0]['bantime'] / 86400) . ' days') : (($results[0]['bantime'] % 3600 == 0) ? (($results[0]['bantime'] / 3600) . ' hours') : (($results[0]['bantime'] % 60 == 0) ? (($results[0]['bantime'] / 60) . ' minutes') : ($results[0]['bantime'] . ' seconds')));
                 $howlong = ($results[0]['bantime'] == 0) ? 'forever' : ('for ' . $duration);
                 management_addlogentry(_gettext('Unbanned file hash') . ' '. $results[0]['md5'], 8, '', 'File ' . $results[0]['md5'] . ' is allowed now (originally posting this file caused bans ' . $howlong . ' from all boards with notice of ' . $results[0]['description'] . ')');
+                $tpl_page .= '<br /><br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...';
             } else {
                 $tpl_page .= _gettext('Invalid file hash ID');
             }
@@ -3461,6 +3463,7 @@ class Manage
                             $until = ($result['until'] == 0) ? 'forever' : ('until ' . date('F j, Y, g:i a', $result['until']));
                             $from = ($result['globalban'] == 1) ? 'all boards' : ('/'. implode('/, /', explode('|', $result['boards'])) . '/');
                             management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Author of &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . '\'s ban term has been terminated early (originally was ' . $until . ' for ' . $result['reason'] . ' from ' . $from . ')');
+                            $tpl_page .= '<br /><br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...';
                         }
                     } else {
                         $tpl_page .= _gettext('This IP has no bans set on it.');
@@ -3475,6 +3478,7 @@ class Manage
                             $duration = ($result['bantime'] % 86400 == 0) ? (($result['bantime'] / 86400) . ' days') : (($result['bantime'] % 3600 == 0) ? (($result['bantime'] / 3600) . ' hours') : (($result['bantime'] % 60 == 0) ? (($result['bantime'] / 60) . ' minutes') : ($result['bantime'] . ' seconds')));
                             $howlong = ($result['bantime'] == 0) ? 'forever' : ('for ' . $duration);
                             management_addlogentry(_gettext('Unbanned file hash') . ' '. $result['md5'], 8, '', 'File ' . $result['md5'] . ' that ' . (($postinfo['IS_DELETED'] == '1') ? 'was' : 'is') . ' attached to &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . ' is allowed now (originally posting this file caused bans ' . $howlong . ' from all boards with notice of ' . $result['description'] . ')');
+                            $tpl_page .= '<br /><br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...';
                         }
                     } else {
                         $tpl_page .= _gettext('This file hash was not banned.');
@@ -3491,6 +3495,7 @@ class Manage
                             $until = ($result['until'] == 0) ? 'forever' : ('until ' . date('F j, Y, g:i a', $result['until']));
                             $from = ($result['globalban'] == 1) ? 'all boards' : ('/'. implode('/, /', explode('|', $result['boards'])) . '/');
                             management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Ban term that was set for post &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . ' has been terminated early (originally was ' . $until . ' for ' . $result['reason'] . ' from ' . $from . ')');
+                            $tpl_page .= '<br /><br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...';
                         }
                     } else {
                         $tpl_page .= _gettext('This post has no IP bans set on it.');
