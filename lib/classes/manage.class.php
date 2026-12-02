@@ -3451,6 +3451,7 @@ class Manage
             }
             $tpl_page .= '<br /><hr />';
         } elseif (isset($_GET['groupunban'])) {
+            $do_redirect = false;
             switch($_GET['groupunban']) {
                 case "ip":
                     $results = $tc_db->GetAll("SELECT HIGH_PRIORITY * FROM `" . KU_DBPREFIX . "banlist` WHERE `ipmd5` = " . $tc_db->qstr($postinfo['ipmd5']) . "");
@@ -3463,7 +3464,7 @@ class Manage
                             $until = ($result['until'] == 0) ? 'forever' : ('until ' . date('F j, Y, g:i a', $result['until']));
                             $from = ($result['globalban'] == 1) ? 'all boards' : ('/'. implode('/, /', explode('|', $result['boards'])) . '/');
                             management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Author of &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . '\'s ban term has been terminated early (originally was ' . $until . ' for ' . $result['reason'] . ' from ' . $from . ')');
-                            $tpl_page .= '<br /><br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...';
+                            $do_redirect = true;
                         }
                     } else {
                         $tpl_page .= _gettext('This IP has no bans set on it.');
@@ -3478,7 +3479,7 @@ class Manage
                             $duration = ($result['bantime'] % 86400 == 0) ? (($result['bantime'] / 86400) . ' days') : (($result['bantime'] % 3600 == 0) ? (($result['bantime'] / 3600) . ' hours') : (($result['bantime'] % 60 == 0) ? (($result['bantime'] / 60) . ' minutes') : ($result['bantime'] . ' seconds')));
                             $howlong = ($result['bantime'] == 0) ? 'forever' : ('for ' . $duration);
                             management_addlogentry(_gettext('Unbanned file hash') . ' '. $result['md5'], 8, '', 'File ' . $result['md5'] . ' that ' . (($postinfo['IS_DELETED'] == '1') ? 'was' : 'is') . ' attached to &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . ' is allowed now (originally posting this file caused bans ' . $howlong . ' from all boards with notice of ' . $result['description'] . ')');
-                            $tpl_page .= '<br /><br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...';
+                            $do_redirect = true;
                         }
                     } else {
                         $tpl_page .= _gettext('This file hash was not banned.');
@@ -3495,7 +3496,7 @@ class Manage
                             $until = ($result['until'] == 0) ? 'forever' : ('until ' . date('F j, Y, g:i a', $result['until']));
                             $from = ($result['globalban'] == 1) ? 'all boards' : ('/'. implode('/, /', explode('|', $result['boards'])) . '/');
                             management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Ban term that was set for post &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . ' has been terminated early (originally was ' . $until . ' for ' . $result['reason'] . ' from ' . $from . ')');
-                            $tpl_page .= '<br /><br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...';
+                            $do_redirect = true;
                         }
                     } else {
                         $tpl_page .= _gettext('This post has no IP bans set on it.');
@@ -3505,6 +3506,9 @@ class Manage
                     $tpl_page .= _gettext('Wrong groupunban directive.');
             }
             $tpl_page .= '<br /><hr />';
+            if($do_redirect) {
+                $tpl_page .= '<br /><meta http-equiv="refresh" content="1;url=' . $_SERVER['HTTP_REFERER'] . '"><a href="' . $_SERVER['HTTP_REFERER'] . '">' . _gettext('Redirecting') . '</a> ' . _gettext('back') . '...<br /><hr />';
+            }
         }
 
         flush();
