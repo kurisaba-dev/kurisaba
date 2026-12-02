@@ -3460,7 +3460,7 @@ class Manage
                             $tpl_page .= _gettext('Ban successfully removed:') . ' ' . $unban_ip . '<br />';
                             $until = ($result['until'] == 0) ? 'forever' : ('until ' . date('F j, Y, g:i a', $result['until']));
                             $from = ($result['globalban'] == 1) ? 'all boards' : ('/'. implode('/, /', explode('|', $result['boards'])) . '/');
-                            management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Some ban term has been terminated early (originally was ' . $until . ' for ' . $result['reason'] . ' from ' . $from . ')');
+                            management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Author of &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . '\'s ban term has been terminated early (originally was ' . $until . ' for ' . $result['reason'] . ' from ' . $from . ')');
                         }
                     } else {
                         $tpl_page .= _gettext('This IP has no bans set on it.');
@@ -3490,7 +3490,7 @@ class Manage
                             $tpl_page .= _gettext('Ban successfully removed:') . ' ' . $unban_ip . '<br />';
                             $until = ($result['until'] == 0) ? 'forever' : ('until ' . date('F j, Y, g:i a', $result['until']));
                             $from = ($result['globalban'] == 1) ? 'all boards' : ('/'. implode('/, /', explode('|', $result['boards'])) . '/');
-                            management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Some ban term has been terminated early (originally was ' . $until . ' for ' . $result['reason'] . ' from ' . $from . ')');
+                            management_addlogentry(_gettext('Unbanned') . ' '. $unban_ip, 8, '', 'Ban term that was set for post &gt;&gt;' . create_logentry_link($ban_board, ($postinfo['parentid'] != 0 ? $postinfo['parentid'] : $postinfo['id']), $postinfo['id']) . ' has been terminated early (originally was ' . $until . ' for ' . $result['reason'] . ' from ' . $from . ')');
                         }
                     } else {
                         $tpl_page .= _gettext('This post has no IP bans set on it.');
