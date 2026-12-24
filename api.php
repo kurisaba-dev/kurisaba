@@ -526,8 +526,9 @@ if (!isset($input_parameters['method']) || !isset($input_parameters['id'])) {
     json_exit(501, "At least JSON RPC/1.0 required", (isset($input_parameters['id']) ? $input_parameters['id'] : null));
 }
 
-$request_id     = $input_parameters['id'];
-$request_method = $input_parameters['method'];
+$request_id      = $input_parameters['id'];
+$request_method  = $input_parameters['method'];
+$request_version = isset($input_parameters['version']) ? $input_parameters['version'] : "1.1";
 
 if (isset($input_parameters['params'])) {
     $request    = $input_parameters['params'];
@@ -550,7 +551,7 @@ if (!isset($api_function[$request_method])) {
     json_exit(501, "Unknown method", $request_id);
 }
 
-$response = $api_function[$request_method]($request, $request_id);
+$response = $api_function[$request_method]($request, $request_id, $version);
 
 // Return resulting $response
 http_response_code(200);
