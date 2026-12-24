@@ -274,21 +274,27 @@ $api_function = array(
     },
 
     'get_updates_to_thread' => function ($request, $request_id, $version = "1.1") {
-        // Get every post in a thread after chosen timestamp.
-        // Request: Object { "board":string, "thread_id":integer, "timestamp":unixtime, "skipreflinks":optional bool, "msgsource":optional "source"|"parsed", "replyformat":optional "object"|"array"|"postid" }.
+        // Get every post in a thread after chosen timestamp or post id.
+        // Request: Object { "board":string, "thread_id":integer, "timestamp":unixtime | "after_id":integer, "skipreflinks":optional bool, "msgsource":optional "source"|"parsed", "replyformat":optional "object"|"array"|"postid" }.
         // Response: Object { integer:<POST>, ... }, where key is post id, or Array of [ <POST> ] if "replyformat"=="array", or Array of [ integer ] if "replyformat"=="postid".
-        // Posts include only those with timestamp > "timestamp" from request.
+        // Posts include only those with timestamp > "timestamp" or id > "after_id" (whether is defined) from request.
         // "skipreflinks", "msgsource", "replyformat": see get_thread().
         // API Version <=1.1: Returns 404 Not Found if board does not exist or thread does exist but has no new posts, and 410 Gone if thread was deleted.
         // API Version >=1.2: Responses with empty Object|Array if thread exist but no new posts. Returns 404 Not Found if board does not exist and 410 Gone if thread was deleted.
 
         global $tc_db;
 
-        if (!isset($request['board']) || !isset($request['thread_id']) || !isset($request['timestamp'])) {
+        if (!isset($request['board']) || !isset($request['thread_id']) || (!isset($request['timestamp']) && !isset($request['after_id']))) {
             json_exit(400, "get_updates_to_thread(): Required field(s) missing", $request_id);
         }
-        if (!is_numeric($request['timestamp'])) {
-            json_exit(400, "get_updates_to_thread(): Timestamp is not numeric", $request_id);
+        if (isset($request['timestamp']) && isset($request['after_id'])) {
+            json_exit(400, "get_updates_to_thread(): Specify either timestamp or after_id, but not both", $request_id);
+        }
+        if (isset($request['timestamp']) && !is_numeric($request['timestamp'])) {
+            json_exit(400, "get_updates_to_thread(): timestamp is not numeric", $request_id);
+        }
+        if (isset($request['after_id']) && !is_numeric($request['after_id'])) {
+            json_exit(400, "get_updates_to_thread(): after_id is not numeric", $request_id);
         }
 
         $boardid      = get_boardid_by_name($request_id, $request['board']);
@@ -301,7 +307,9 @@ $api_function = array(
             json_exit(410, "get_thread(): Thread was deleted", $request_id);
         }
 
-        $dbdata = $tc_db->GetAll("SELECT * FROM `" . KU_DBPREFIX . "posts` WHERE `boardid` = " . $boardid . " AND `timestamp` > " . $request['timestamp'] . " AND `parentid` = " . $tc_db->qstr($request['thread_id']) . " AND IS_DELETED = 0 ORDER BY `id` ASC");
+        $clause = isset($request['timestamp']) ? "`timestamp` > " . $request['timestamp'] : "`id` > " . $request['after_id'];
+
+        $dbdata = $tc_db->GetAll("SELECT * FROM `" . KU_DBPREFIX . "posts` WHERE `boardid` = " . $boardid . " AND " . $clause . " AND `parentid` = " . $tc_db->qstr($request['thread_id']) . " AND IS_DELETED = 0 ORDER BY `id` ASC");
         if (!is_array($dbdata) || count($dbdata) == 0) {
             if (version_compare($version, "1.2") >= 0) {
                 if ($replyformat == "array" || $replyformat == "postid") {
