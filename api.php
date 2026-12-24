@@ -273,13 +273,14 @@ $api_function = array(
         return gen_posts($skipreflinks, $msgsource, $replyformat, $boardid, $dbdata);
     },
 
-    'get_updates_to_thread' => function ($request, $request_id) {
+    'get_updates_to_thread' => function ($request, $request_id, $version = "1.1") {
         // Get every post in a thread after chosen timestamp.
         // Request: Object { "board":string, "thread_id":integer, "timestamp":unixtime, "skipreflinks":optional bool, "msgsource":optional "source"|"parsed", "replyformat":optional "object"|"array"|"postid" }.
         // Response: Object { integer:<POST>, ... }, where key is post id, or Array of [ <POST> ] if "replyformat"=="array", or Array of [ integer ] if "replyformat"=="postid".
         // Posts include only those with timestamp > "timestamp" from request.
         // "skipreflinks", "msgsource", "replyformat": see get_thread().
-        // Returns 404 Not Found if thread exist but no new posts, and 410 Gone if thread was deleted.
+        // API Version <=1.1: Returns 404 Not Found if board does not exist or thread does exist but has no new posts, and 410 Gone if thread was deleted.
+        // API Version >=1.2: Responses with empty Object|Array if thread exist but no new posts. Returns 404 Not Found if board does not exist and 410 Gone if thread was deleted.
 
         global $tc_db;
 
@@ -302,7 +303,15 @@ $api_function = array(
 
         $dbdata = $tc_db->GetAll("SELECT * FROM `" . KU_DBPREFIX . "posts` WHERE `boardid` = " . $boardid . " AND `timestamp` > " . $request['timestamp'] . " AND `parentid` = " . $tc_db->qstr($request['thread_id']) . " AND IS_DELETED = 0 ORDER BY `id` ASC");
         if (!is_array($dbdata) || count($dbdata) == 0) {
-            json_exit(404, "get_thread(): No new posts", $request_id);
+            if (version_compare($version, "1.2") >= 0) {
+                if ($replyformat == "array" || $replyformat == "postid") {
+                    return array();
+                } else {
+                    return new stdClass();
+                }
+            } else {
+                json_exit(404, "get_thread(): No new posts", $request_id);
+            }
         }
 
         return gen_posts($skipreflinks, $msgsource, $replyformat, $boardid, $dbdata);
@@ -551,7 +560,7 @@ if (!isset($api_function[$request_method])) {
     json_exit(501, "Unknown method", $request_id);
 }
 
-$response = $api_function[$request_method]($request, $request_id, $version);
+$response = $api_function[$request_method]($request, $request_id, $request_version);
 
 // Return resulting $response
 http_response_code(200);
